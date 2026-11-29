@@ -8,16 +8,19 @@
     "typecheck": "bun check"
   },
   "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
     "@types/bun": "latest",
-    "@types/dotenv": "^6.1.1",
     "@types/node": "^26.6.10",
-    "dotenv": "^18.0.10",
+    "bcrypt": "^6.0.0",
     "openapi-typescript": "^7.13.0"
   },
   "peerDependencies": {
     "typescript": "^5"
   },
   "dependencies": {
+    "@types/dotenv": "^6.1.1",
+    "dotenv": "^18.0.10",
+    "peerjs": "^1.5.5",
     "zod": "^4.6.7"
   }
 }
