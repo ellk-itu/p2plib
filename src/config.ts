@@ -1,16 +1,41 @@
-import { config } from "dotenv";
+import type { PeerOptions } from "peerjs";
 import z from "zod";
 
-config();
-
-const envSchema = z.object({
-  SERVER_IP: z.string().optional(),
+const configSchema = z.object({
+  host: z.string(),
+  port: z.number(),
+  pingInterval: z.number(),
+  path: z.string(),
+  key: z.never(),
+  secure: z.boolean(),
+  debug: z.number().min(0).max(3),
+  config: z.object(),
 });
 
-type Config = z.infer<typeof envSchema>;
+export interface Config extends PeerOptions {
+  key: never;
+}
 
-const defaultConfig: Config = {};
+const defaultPeerConfig: PeerOptions = {
+  host: "93.93.205.203",
+  port: 80,
+  path: "/",
+  secure: false,
 
-const parsedEnv = envSchema.partial().parse(process.env);
+  config: {
+    iceServers: [
+      { urls: "stun:93.93.205.203:3478" },
+      {
+        urls: [
+          "turn:93.93.205.2033478?transport=udp",
+          "turn:93.93.205.2033478?transport=tcp",
+        ],
+        username: "root",
+        credential: "password",
+      },
+    ],
+  },
+};
 
-export default Object.assign({} as Config, defaultConfig, parsedEnv);
+export const getConfig = (config: Config) =>
+  Object.assign({} as Config, defaultPeerConfig, configSchema.parse(config));
