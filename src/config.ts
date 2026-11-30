@@ -4,16 +4,15 @@ import z from "zod";
 const configSchema = z.object({
   host: z.string(),
   port: z.number(),
-  pingInterval: z.number(),
+  pingInterval: z.number().optional(),
   path: z.string(),
-  key: z.never(),
   secure: z.boolean(),
-  debug: z.number().min(0).max(3),
+  debug: z.number().min(0).max(3).optional(),
   config: z.object(),
 });
 
 export interface Config extends PeerOptions {
-  key: never;
+  key?: never;
 }
 
 const defaultPeerConfig: PeerOptions = {
@@ -38,4 +37,4 @@ const defaultPeerConfig: PeerOptions = {
 };
 
 export const getConfig = (config: Config) =>
-  Object.assign({} as Config, defaultPeerConfig, configSchema.parse(config));
+  configSchema.parse(Object.assign({} as Config, defaultPeerConfig, config));
