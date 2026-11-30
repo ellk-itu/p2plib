@@ -1,5 +1,5 @@
 import type { components } from "@/types/openapi";
-import { hashSync } from "bcrypt";
+import { hashSync } from "bcryptjs";
 
 const getEndpoint = (ip: string) => {
   return `http://${ip}`;
@@ -29,7 +29,7 @@ export const registerUser = async (
 
 export const login = async (
   ip: string,
-  user: components["schemas"]["RegisterRequest"],
+  user: components["schemas"]["LoginRequest"],
 ) => {
   const res = await fetch(getEndpoint(ip) + "/auth/login", {
     method: "POST",
@@ -64,7 +64,7 @@ export const getUserDetail = async (ip: string, token: string) => {
   return body as components["schemas"]["User"];
 };
 
-export const deleteUser = async (ip: string, token: string) => {
+export const deleteUser = async (ip: string, token: string): Promise<true> => {
   const res = await fetch(getEndpoint(ip) + "/users/me", {
     method: "DELETE",
     headers: { Authorization: "Bearer " + token },

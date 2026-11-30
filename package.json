@@ -1,7 +1,10 @@
 {
   "name": "p2plib",
-  "module": "index.ts",
+  "version": "0.1.0",
+  "module": "src/index.ts",
   "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "scripts": {
     "build-server-types": "bun run scripts/getAPITypes.ts",
     "test": "bun test",
@@ -13,7 +16,6 @@
   "devDependencies": {
     "@types/bcrypt": "^6.0.0",
     "@types/bun": "latest",
-    "@types/node": "^26.6.10",
     "@types/dotenv": "^6.1.1",
     "@types/node": "^26.6.10",
     "openapi-typescript": "^7.13.0",
@@ -27,5 +29,14 @@
     "dotenv": "^18.0.10",
     "peerjs": "^1.5.5",
     "zod": "^4.6.7"
-  }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ]
 }
