@@ -5,20 +5,25 @@
   "scripts": {
     "build-server-types": "bun run scripts/getAPITypes.ts",
     "test": "bun test",
-    "typecheck": "bun check"
+    "typecheck": "bun check",
+    "build": "bun build-dist && bun build-types",
+    "build-dist": "bun build ./src/index.ts --outdir ./dist --target node --format esm --target browser",
+    "build-types": "bunx tsc --emitDeclarationOnly --declaration --outDir ./dist"
   },
   "devDependencies": {
     "@types/bcrypt": "^6.0.0",
     "@types/bun": "latest",
     "@types/node": "^26.6.10",
     "@types/dotenv": "^6.1.1",
-    "openapi-typescript": "^7.13.0"
+    "@types/node": "^26.6.10",
+    "openapi-typescript": "^7.13.0",
+    "typescript": "^5"
   },
   "peerDependencies": {
     "typescript": "^5"
   },
   "dependencies": {
-    "bcrypt": "^6.0.0",
+    "bcryptjs": "^3.0.3",
     "dotenv": "^18.0.10",
     "peerjs": "^1.5.5",
     "zod": "^4.6.7"
