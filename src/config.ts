@@ -9,6 +9,7 @@ const configSchema = z.object({
   secure: z.boolean(),
   debug: z.number().min(0).max(3).optional(),
   config: z.object(),
+  headers: z.record(z.string(), z.string()).optional(),
 });
 
 export interface Config extends PeerOptions {
