@@ -1,6 +1,4 @@
 import type { components } from "@/types/openapi";
-import { genSaltSync, hashSync } from "bcryptjs";
-import { sha } from "bun";
 
 const getEndpoint = (ip: string) => {
   return `http://${ip}`;
@@ -13,13 +11,7 @@ export const registerUser = async (
   const res = await fetch(getEndpoint(ip) + "/auth/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      email: user.email,
-      password: hashSync(
-        user.password,
-        sha(user.email + user.password).toString(),
-      ),
-    }),
+    body: JSON.stringify(user),
   });
 
   const body = await res.body?.json();
@@ -38,13 +30,10 @@ export const login = async (
   const res = await fetch(getEndpoint(ip) + "/auth/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      email: user.email,
-      password: sha(user.email + user.password).toString(),,
-    }),
+    body: JSON.stringify(user),
   });
 
-  const body = await res.body?.json();
+  const body = await res.json();
 
   if (res.status >= 300) {
     throw new Error(JSON.stringify(body));
@@ -59,7 +48,7 @@ export const getUserDetail = async (ip: string, token: string) => {
     headers: { Authorization: "Bearer " + token },
   });
 
-  const body = await res.body?.json();
+  const body = await res.json();
 
   if (res.status >= 300) {
     throw new Error(JSON.stringify(body));

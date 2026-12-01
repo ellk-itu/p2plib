@@ -6,7 +6,7 @@ import type { components } from "./types/openapi";
 export default (options: Config) => {
   const config = getConfig(options);
 
-  const peer = new Peer(config);
+  let peer: Peer | null = null;
 
   const userFunctionsWithIp = {
     login: (user: components["schemas"]["LoginRequest"]) =>
@@ -18,7 +18,11 @@ export default (options: Config) => {
     deleteUser: (token: string) => userFunctions.deleteUser(config.host, token),
   };
 
-  return { ...userFunctionsWithIp, peer };
+  const connectPeer = (user: components["schemas"]["User"]) => {
+    peer = new Peer(user.id, config);
+  };
+
+  return { ...userFunctionsWithIp, peer, connectPeer };
 };
 
 export type RegisterRequest = components["schemas"]["RegisterRequest"];
