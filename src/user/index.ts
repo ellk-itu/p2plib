@@ -14,7 +14,7 @@ export const registerUser = async (
     body: JSON.stringify(user),
   });
 
-  const body = await res.body?.json();
+  const body = await res.json();
 
   if (res.status >= 300) {
     throw new Error(JSON.stringify(body));
