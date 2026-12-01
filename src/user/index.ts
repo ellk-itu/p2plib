@@ -1,5 +1,6 @@
 import type { components } from "@/types/openapi";
-import { hashSync } from "bcryptjs";
+import { genSaltSync, hashSync } from "bcryptjs";
+import { sha } from "bun";
 
 const getEndpoint = (ip: string) => {
   return `http://${ip}`;
@@ -14,7 +15,10 @@ export const registerUser = async (
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       email: user.email,
-      password: hashSync(user.password, 12),
+      password: hashSync(
+        user.password,
+        sha(user.email + user.password).toString(),
+      ),
     }),
   });
 
@@ -36,7 +40,7 @@ export const login = async (
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       email: user.email,
-      password: hashSync(user.password, 12),
+      password: sha(user.email + user.password).toString(),,
     }),
   });
 
