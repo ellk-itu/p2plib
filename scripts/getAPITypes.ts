@@ -17,7 +17,11 @@ writeFileSync(path.join(process.cwd() + "/api.yaml"), data, {});
 
 exec(
   `cd ${path.join(process.cwd())} && bunx openapi-typescript api.yaml -o ./src/types/openapi.ts`,
-  () => {
+  (err) => {
+    if (err) {
+      console.log(err);
+      return;
+    }
     exec("rm api.yaml");
   },
 );

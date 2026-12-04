@@ -1,13 +1,21 @@
 import { expect, test } from "bun:test";
-import { deleteUser, getUserDetail, login, registerUser } from ".";
+import {
+  deleteUser,
+  getUserDetail,
+  getUserId,
+  login,
+  registerUser,
+  updateUserDetail,
+} from ".";
 import { randomUUIDv7 } from "bun";
 import { config } from "dotenv";
 
-config();
+config({ path: "test.env" });
 
 test("Testing endoint data", async () => {
   const user = {
     email: randomUUIDv7() + "@api.com",
+    username: "hello",
     password: "password",
   };
 
@@ -36,6 +44,20 @@ test("Testing endoint data", async () => {
   const me = await getUserDetail(ip, loginUser.accessToken);
 
   expect(me).toMatchObject(loginUser.user);
+  expect(
+    (
+      await getUserId(ip, loginUser.accessToken, {
+        username: loginUser.user.username,
+      })
+    ).id,
+  ).toBe(loginUser.user.id);
+  expect(
+    await updateUserDetail(ip, loginUser.accessToken, { username: "hello2" }),
+  );
+
+  const meNew = await getUserDetail(ip, loginUser.accessToken);
+
+  expect(meNew.username).toBe("hello2");
 
   // Able to delete user again
   expect(deleteUser(ip, loginUser.accessToken)).resolves.toBe(true);
