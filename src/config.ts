@@ -8,7 +8,7 @@ const configSchema = z.object({
   path: z.string(),
   secure: z.boolean(),
   debug: z.number().min(0).max(3).optional(),
-  config: z.object(),
+  config: z.any(),
   headers: z.record(z.string(), z.string()).optional(),
 });
 
@@ -27,8 +27,8 @@ const defaultPeerConfig: PeerOptions = {
       { urls: "stun:93.93.205.203:3478" },
       {
         urls: [
-          "turn:93.93.205.2033478?transport=udp",
-          "turn:93.93.205.2033478?transport=tcp",
+          "turn:93.93.205.203:3478?transport=udp",
+          "turn:93.93.205.203:3478?transport=tcp",
         ],
         username: "root",
         credential: "password",
