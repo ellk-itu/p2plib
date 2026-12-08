@@ -1,13 +1,13 @@
 import type { components } from "@/types/openapi";
 
-const getEndpoint = (ip: string) => {
+function getEndpoint(ip: string) {
   return `http://${ip}`;
-};
+}
 
-export const registerUser = async (
+export async function registerUser(
   ip: string,
   user: components["schemas"]["RegisterRequest"],
-): Promise<components["schemas"]["AuthResponse"]> => {
+): Promise<components["schemas"]["AuthResponse"]> {
   const res = await fetch(getEndpoint(ip) + "/auth/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -21,12 +21,12 @@ export const registerUser = async (
   }
 
   return body as components["schemas"]["AuthResponse"];
-};
+}
 
-export const login = async (
+export async function login(
   ip: string,
   user: components["schemas"]["LoginRequest"],
-) => {
+): Promise<components["schemas"]["AuthResponse"]> {
   const res = await fetch(getEndpoint(ip) + "/auth/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -40,13 +40,13 @@ export const login = async (
   }
 
   return body as components["schemas"]["AuthResponse"];
-};
+}
 
-export const getUserId = async (
+export async function getUserId(
   ip: string,
   token: string,
   user: components["schemas"]["UserIdRequest"],
-) => {
+): Promise<{ id: string }> {
   const res = await fetch(getEndpoint(ip) + "/users/id", {
     method: "POST",
     headers: {
@@ -63,9 +63,12 @@ export const getUserId = async (
   }
 
   return body as { id: string };
-};
+}
 
-export const getUserDetail = async (ip: string, token: string) => {
+export async function getUserDetail(
+  ip: string,
+  token: string,
+): Promise<components["schemas"]["user"]> {
   const res = await fetch(getEndpoint(ip) + "/users/me", {
     method: "GET",
     headers: { Authorization: "Bearer " + token },
@@ -78,13 +81,13 @@ export const getUserDetail = async (ip: string, token: string) => {
   }
 
   return body as components["schemas"]["User"];
-};
+}
 
-export const updateUserDetail = async (
+export async function updateUserDetail(
   ip: string,
   token: string,
   fields: components["schemas"]["UserPatchRequest"],
-) => {
+): Promise<true> {
   const res = await fetch(getEndpoint(ip) + "/users/me", {
     method: "PATCH",
     headers: {
@@ -99,9 +102,9 @@ export const updateUserDetail = async (
   }
 
   return true;
-};
+}
 
-export const deleteUser = async (ip: string, token: string): Promise<true> => {
+export async function deleteUser(ip: string, token: string): Promise<true> {
   const res = await fetch(getEndpoint(ip) + "/users/me", {
     method: "DELETE",
     headers: { Authorization: "Bearer " + token },
@@ -114,4 +117,4 @@ export const deleteUser = async (ip: string, token: string): Promise<true> => {
   }
 
   return true;
-};
+}

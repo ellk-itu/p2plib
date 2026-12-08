@@ -9,6 +9,8 @@
     "build-server-types": "bun run scripts/getAPITypes.ts",
     "test": "bun test",
     "typecheck": "bun check",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "build": "bun build-dist && bun build-types",
     "build-dist": "bun build ./src/index.ts --outdir ./dist --target node --format esm --target browser",
     "build-types": "bunx tsc --emitDeclarationOnly --declaration --outDir ./dist"
@@ -18,13 +20,22 @@
     "@types/bun": "latest",
     "@types/dotenv": "^6.1.1",
     "@types/node": "^26.6.10",
+    "@typescript-eslint/eslint-plugin": "^8.75.0",
+    "@typescript-eslint/parser": "^8.75.0",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-import": "^2.32.0",
+    "eslint-plugin-simple-import-sort": "^14.0.0",
     "openapi-typescript": "^7.13.0",
-    "typescript": "^5"
+    "prettier": "^3.10.2",
+    "typescript": "^5",
+    "typescript-eslint": "^8.75.0"
   },
   "peerDependencies": {
     "typescript": "^5"
   },
   "dependencies": {
+    "@eslint/js": "^10.0.1",
     "bcryptjs": "^3.0.3",
     "dotenv": "^18.0.10",
     "zod": "^4.6.7"

@@ -1,4 +1,3 @@
-import { expect, test } from "bun:test";
 import {
   deleteUser,
   getUserDetail,
@@ -8,11 +7,12 @@ import {
   updateUserDetail,
 } from ".";
 import { randomUUIDv7 } from "bun";
+import { expect, test } from "bun:test";
 import { config } from "dotenv";
 
 config({ path: "test.env" });
 
-test("Testing endoint data", async () => {
+test("Server Interoperability", async () => {
   const user = {
     email: randomUUIDv7() + "@api.com",
     username: "hello",
