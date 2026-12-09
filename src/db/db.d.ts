@@ -1,92 +1,216 @@
+/**
+ * A person to talk to.
+ */
 export interface Contact {
-  /**
-   * Format: uuid
-   * Unique
-   */
-  id: string;
-  /**
-   * Format: email
-   * Unique
-   */
-  email?: string;
-  /** Format: date-time */
-  createdAt: string;
-  /** Unique */
-  username: string;
-  /** Use username as display name if undefined */
-  displayName?: string;
-  /** Format: sha256. A hash indicating both the image, and points to a bucket */
-  profileImage?: string;
+	/**
+	 * Format: uuid
+	 * Unique
+	 */
+	id: string;
+	/**
+	 * Format: email
+	 * Unique
+	 */
+	email?: string;
+	/** Format: date-time */
+	createdAt: string;
+	/** Unique */
+	username: string;
+	/** Use username as display name if undefined */
+	displayName?: string;
+	/** Format: sha256. A hash indicating both the image, and points to a bucket */
+	profileImage?: string;
 }
 
+/**
+ * The room you're talking in
+ */
 export interface Conversation {
-  id: string;
+	/**
+	 * Format: uuid
+	 * Unique
+	 */
+	id: string;
+	contacts: Contact['id'][];
+	displayName: string;
+	/** Format: date-time */
+	createdAt: string;
+	/** Format: sha256. A hash indicating both the image, and points to a bucket */
+	profileImage?: string;
+}
+
+/**
+ * The messages sent
+ */
+export interface Message {
+	/**
+	 * Format: uuid
+	 * Unique
+	 */
+	id: string;
+
+	type: string;
+
+	metadata: Record<string, unknown>;
+
+	message: string;
+
+	from: Contact['id'];
+
+	conversation: Conversation['id'];
+	/** Format: date-time */
+	createdAt: string;
+}
+
+export interface Bucket {
+	id: string;
+	type: string;
+	data: Blob;
+}
+
+/**
+ * Those small icons on messages to see that a person has feelings about something
+ * but not enough that they want to answer with an actual message
+ */
+export interface Reaction extends Message {
+	type: 'recation';
+}
+
+export interface Query {
+	/**
+	 * How many messages to get
+	 * @default 10
+	 */
+	limit?: number;
+	from?: Date;
+	/**
+	 * The latest date
+	 * @default Date.now()
+	 */
+	to?: Date;
+}
+
+export interface ContactQuery extends Query {
+	displayName?: Contact['displayName'];
+}
+
+export interface ConversationQuery extends Query {
+	contacts?: Contact['id'][];
+	displayName?: Conversation['displayName'];
+}
+
+export interface MessageQuery extends Query {
+	conversation?: Conversation['id'];
+}
+
+export interface ContactIdentifier {
+	email?: Contact['email'];
+	id?: Contact['id'];
+	username?: Contact['username'];
 }
 
 export interface Database {
-  contact: {
-    /**
-     * Gets a contact from the database
-     * @param identifier Only one identifier is needed
-     */
-    get(identifier: {
-      email?: Contact["email"];
-      id?: Contact["id"];
-      username?: Contact["username"];
-    }): Promise<Contact>;
+	contact: {
+		/**
+		 * Gets a contact from the database
+		 * @param identifier Only one identifier is needed
+		 */
+		get(identifier: ContactIdentifier): Promise<Contact | undefined>;
 
-    /**
-     * Deletes a contact from the database
-     * @param identifier Only one identifier is needed
-     */
-    delete(identifier: {
-      email?: Contact["email"];
-      id?: Contact["id"];
-      username?: Contact["username"];
-    }): Promise<true>;
+		/**
+		 * Gets multiple contacts matching query parameter
+		 */
+		query(query: ContactQuery): Promise<Contact[]>;
 
-    /**
-     * Adds a new contact to the database
-     * @param contact new contact to add
-     */
-    add(contact: Contact): Promise<true>;
+		/**
+		 * Deletes a contact from the database
+		 * @param identifier Only one identifier is needed
+		 */
+		delete(identifier: ContactIdentifier): Promise<true>;
 
-    /**
-     * Syncs a conctact with the database, updating fields as needed.
-     * Also updates related buckets if needed.
-     * @param contact contact to sync with the database
-     */
-    sync(contact: Contact): Promise<true>;
-  };
-  conversations: {
-    /**
-     * Gets a contact from the database
-     * @param identifier Only one identifier is needed
-     */
-    get(identifier: { id?: Contact["id"] }): Promise<Contact>;
+		/**
+		 * Adds a new contact to the database
+		 * @param contact new contact to add
+		 */
+		add(contact: Contact): Promise<true>;
 
-    /**
-     * Deletes a contact from the database
-     * @param identifier Only one identifier is needed
-     */
-    delete(identifier: {
-      email?: Contact["email"];
-      id?: Contact["id"];
-      username?: Contact["username"];
-    }): Promise<true>;
+		/**
+		 * Syncs a conctact with the database, updating fields as needed.
+		 * Also updates related buckets if needed.
+		 * @param contact contact to sync with the database
+		 * @returns the updated contact
+		 */
+		sync(contact: Contact): Promise<Contact>;
+	};
+	conversations: {
+		/**
+		 * Gets a conversation from the database
+		 * @param identifier Only one identifier is needed
+		 */
+		get(id: Conversation['id']): Promise<Conversation | undefined>;
 
-    /**
-     * Adds a new contact to the database
-     * @param contact new contact to add
-     */
-    add(contact: Contact): Promise<true>;
+		/**
+		 * Gets multiple conversations matching query parameter
+		 */
+		query(query: ConversationQuery): Promise<Conversation[]>;
 
-    /**
-     * Syncs a conctact with the database, updating fields as needed.
-     * Also updates related buckets if needed.
-     * @param contact contact to sync with the database
-     */
-    sync(contact: Contact): Promise<true>;
-  };
-  messages;
+		/**
+		 * Delete conversation from database
+		 * @param id of the conversation
+		 */
+		delete(id: Conversation['id']): Promise<true>;
+
+		/**
+		 * Adds a new conversation to the database
+		 * @param conversation new conversation to add
+		 */
+		add(conversation: Conversation): Promise<true>;
+
+		/**
+		 * Syncs a conctact with the database, updating fields as needed.
+		 * Also updates related buckets if needed.
+		 * @param conversation conversation to sync with the database
+		 * @returns the synced conversation
+		 */
+		sync(conversation: Conversation): Promise<Conversation>;
+	};
+	messages: {
+		/**
+		 * Gets messages from the database
+		 * @param identifier Only one identifier is needed
+		 * @param queryOptions Options to query after
+		 */
+		get(identifier: MessageIdentifier, queryOptions: MessageQueryOptions): Promise<Message[]>;
+
+		/**
+		 * Gets multiple messages matching query parameter
+		 */
+		query(query: MessageQuery): Promise<Conversation[]>;
+
+		/**
+		 * Delete conversation from database
+		 * @param id of the message
+		 */
+		delete(id: Message['id']): Promise<true>;
+		/**@param ids of the messages */
+		delete(ids: Message['id'][]): Promise<true>;
+
+		/**
+		 * Adds a new message to the database
+		 * @param message new message to add
+		 */
+		add(message: Message): Promise<true>;
+
+		/**
+		 * Syncs a message with the database, updating fields as needed.
+		 * Also updates related buckets if needed.
+		 * @param message message to sync with the database
+		 * @returns updated message
+		 */
+		sync(message: Message): Promise<Message>;
+	};
+	bucket: {
+		get(id: Bucket['id']);
+		set(id: Bucket['id'], bucket: Bucket);
+	};
 }
