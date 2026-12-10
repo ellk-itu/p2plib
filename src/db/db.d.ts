@@ -110,7 +110,7 @@ export interface ContactIdentifier {
 }
 
 export interface Database {
-	contact: {
+	contacts: {
 		/**
 		 * Gets a contact from the database
 		 * @param identifier Only one identifier is needed
@@ -126,13 +126,13 @@ export interface Database {
 		 * Deletes a contact from the database
 		 * @param identifier Only one identifier is needed
 		 */
-		delete(identifier: ContactIdentifier): Promise<true>;
+		delete(identifier: ContactIdentifier): Promise<void>;
 
 		/**
 		 * Adds a new contact to the database
 		 * @param contact new contact to add
 		 */
-		add(contact: Contact): Promise<true>;
+		add(contact: Contact): Promise<void>;
 
 		/**
 		 * Syncs a conctact with the database, updating fields as needed.
@@ -158,13 +158,13 @@ export interface Database {
 		 * Delete conversation from database
 		 * @param id of the conversation
 		 */
-		delete(id: Conversation['id']): Promise<true>;
+		delete(id: Conversation['id']): Promise<void>;
 
 		/**
 		 * Adds a new conversation to the database
 		 * @param conversation new conversation to add
 		 */
-		add(conversation: Conversation): Promise<true>;
+		add(conversation: Conversation): Promise<void>;
 
 		/**
 		 * Syncs a conctact with the database, updating fields as needed.
@@ -191,15 +191,15 @@ export interface Database {
 		 * Delete conversation from database
 		 * @param id of the message
 		 */
-		delete(id: Message['id']): Promise<true>;
+		delete(id: Message['id']): Promise<void>;
 		/**@param ids of the messages */
-		delete(ids: Message['id'][]): Promise<true>;
+		delete(ids: Message['id'][]): Promise<void>;
 
 		/**
 		 * Adds a new message to the database
 		 * @param message new message to add
 		 */
-		add(message: Message): Promise<true>;
+		add(message: Message): Promise<void>;
 
 		/**
 		 * Syncs a message with the database, updating fields as needed.
@@ -209,7 +209,7 @@ export interface Database {
 		 */
 		sync(message: Message): Promise<Message>;
 	};
-	bucket: {
+	buckets: {
 		get(id: Bucket['id']);
 		set(id: Bucket['id'], bucket: Bucket);
 	};
