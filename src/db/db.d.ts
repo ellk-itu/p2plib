@@ -76,6 +76,16 @@ export interface Reaction extends Message {
 	type: 'recation';
 }
 
+export interface File extends Message {
+	type: 'file';
+	metadata: Record<string, unknow> & { filetype: string };
+}
+
+export interface Image extends Message {
+	type: 'image';
+	metadata: Record<string, unknow> & { filetype: string };
+}
+
 export interface Query {
 	/**
 	 * How many messages to get
@@ -101,6 +111,8 @@ export interface ConversationQuery extends Query {
 
 export interface MessageQuery extends Query {
 	conversation?: Conversation['id'];
+	type?: Message['type'];
+	from?: Message['from'];
 }
 
 export interface ContactIdentifier {
@@ -136,7 +148,6 @@ export interface Database {
 
 		/**
 		 * Syncs a conctact with the database, updating fields as needed.
-		 * Also updates related buckets if needed.
 		 * @param contact contact to sync with the database
 		 * @returns the updated contact
 		 */
@@ -180,12 +191,12 @@ export interface Database {
 		 * @param identifier Only one identifier is needed
 		 * @param queryOptions Options to query after
 		 */
-		get(identifier: MessageIdentifier, queryOptions: MessageQueryOptions): Promise<Message[]>;
+		get(identifier: MessageIdentifier): Promise<Message | undefined>;
 
 		/**
 		 * Gets multiple messages matching query parameter
 		 */
-		query(query: MessageQuery): Promise<Conversation[]>;
+		query(query: MessageQuery): Promise<Message[]>;
 
 		/**
 		 * Delete conversation from database
@@ -210,7 +221,7 @@ export interface Database {
 		sync(message: Message): Promise<Message>;
 	};
 	buckets: {
-		get(id: Bucket['id']);
-		set(id: Bucket['id'], bucket: Bucket);
+		get(id: Bucket['id']): Promise<Bucket | undefined>;
+		set(bucket: Bucket): Promise<void>;
 	};
 }
